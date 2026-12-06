@@ -1,0 +1,226 @@
+<!-- 舞动视觉插件图标渲染器：无依赖，直接用浏览器打开本文件，视口设为 1024x1024 截图即得源图，
+     再用任意工具缩到 128x128 覆盖 src/assets/icons/icon.png 与 public/icon.png。 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>wudong icon</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #05070d; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<script src="../../vendor/mineradio/vendor/three.r128.min.js"></script>
+<script>
+(function () {
+  var SIZE = 1024;
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(SIZE, SIZE);
+  renderer.setClearColor(0x04060c, 1);
+  document.body.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.set(0, 2.85, 3.95);
+  camera.lookAt(new THREE.Vector3(0, 1.35, 0));
+
+  function radialTexture(stops, size) {
+    var s = size || 256;
+    var c = document.createElement('canvas');
+    c.width = c.height = s;
+    var g = c.getContext('2d');
+    var grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    stops.forEach(function (st) { grad.addColorStop(st[0], st[1]); });
+    g.fillStyle = grad;
+    g.fillRect(0, 0, s, s);
+    var tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+
+  function glowPlane(size, stops) {
+    var mat = new THREE.MeshBasicMaterial({
+      map: radialTexture(stops), transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    return new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  }
+
+  function vinylTexture() {
+    var s = 1024;
+    var c = document.createElement('canvas');
+    c.width = c.height = s;
+    var g = c.getContext('2d');
+    g.fillStyle = '#080a10';
+    g.beginPath(); g.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2); g.fill();
+    for (var r = s * 0.19; r < s * 0.5; r += 2.4) {
+      var a = 0.05 + 0.045 * Math.abs(Math.sin(r * 0.31));
+      g.strokeStyle = 'rgba(150,195,255,' + a.toFixed(3) + ')';
+      g.lineWidth = 1;
+      g.beginPath(); g.arc(s / 2, s / 2, r, 0, Math.PI * 2); g.stroke();
+    }
+    var sheen = g.createLinearGradient(0, s, s, 0);
+    sheen.addColorStop(0, 'rgba(0,0,0,0)');
+    sheen.addColorStop(0.42, 'rgba(90,170,255,0.16)');
+    sheen.addColorStop(0.56, 'rgba(190,120,255,0.13)');
+    sheen.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = sheen;
+    g.beginPath(); g.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = 'source-over';
+    var label = g.createRadialGradient(s / 2, s / 2, s * 0.01, s / 2, s / 2, s * 0.15);
+    label.addColorStop(0, 'rgba(160,240,255,0.85)');
+    label.addColorStop(0.5, 'rgba(80,130,235,0.40)');
+    label.addColorStop(1, 'rgba(10,16,34,0)');
+    g.fillStyle = label;
+    g.beginPath(); g.arc(s / 2, s / 2, s * 0.15, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#04060c';
+    g.beginPath(); g.arc(s / 2, s / 2, s * 0.018, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(150,215,255,0.42)';
+    g.lineWidth = 4;
+    g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 2, 0, Math.PI * 2); g.stroke();
+    var tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function textTexture(text, opts) {
+    var o = opts || {};
+    var fontSize = o.fontSize || 260;
+    var weight = o.weight || 800;
+    var family = o.family || '"Microsoft YaHei", "Noto Sans SC", sans-serif';
+    var c0 = o.color0 || '#e2fdff';
+    var c1 = o.color1 || '#4fe0ff';
+    var c2 = o.color2 || '#ff5cc6';
+    var probe = document.createElement('canvas').getContext('2d');
+    probe.font = weight + ' ' + fontSize + 'px ' + family;
+    var tw = Math.ceil(probe.measureText(text).width);
+    var pad = Math.round(fontSize * 0.45);
+    var w = tw + pad * 2;
+    var h = Math.ceil(fontSize * 1.8);
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var g = c.getContext('2d');
+    g.font = weight + ' ' + fontSize + 'px ' + family;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    var grad = g.createLinearGradient(0, h * 0.2, 0, h * 0.8);
+    grad.addColorStop(0, c0);
+    grad.addColorStop(0.5, c1);
+    grad.addColorStop(1, c2);
+    g.save();
+    g.globalAlpha = 0.34;
+    g.shadowColor = c2;
+    g.shadowBlur = fontSize * 0.30;
+    g.fillStyle = c2;
+    g.fillText(text, w / 2, h / 2);
+    g.restore();
+    g.save();
+    g.globalAlpha = 0.75;
+    g.shadowColor = c1;
+    g.shadowBlur = fontSize * 0.10;
+    g.fillStyle = grad;
+    g.fillText(text, w / 2, h / 2);
+    g.restore();
+    g.save();
+    g.globalAlpha = 0.62;
+    g.fillStyle = 'rgba(246,253,255,0.72)';
+    g.fillText(text, w / 2, h / 2);
+    g.restore();
+    var tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return { tex: tex, aspect: w / h };
+  }
+
+  // ---------- backdrop ----------
+  var back = glowPlane(17, [[0, 'rgba(38,78,170,0.50)'], [0.42, 'rgba(22,34,92,0.22)'], [1, 'rgba(0,0,0,0)']]);
+  back.position.set(0, 1.6, -7.5);
+  scene.add(back);
+
+  var backWarm = glowPlane(9, [[0, 'rgba(150,60,190,0.18)'], [0.5, 'rgba(60,20,90,0.07)'], [1, 'rgba(0,0,0,0)']]);
+  backWarm.position.set(1.4, 0.6, -6.5);
+  scene.add(backWarm);
+
+  // ---------- disc ----------
+  var disc = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.6, 4.6),
+    new THREE.MeshBasicMaterial({ map: vinylTexture(), transparent: true, depthWrite: false })
+  );
+  disc.rotation.x = -Math.PI / 2;
+  scene.add(disc);
+
+  var rim = glowPlane(6.6, [[0, 'rgba(0,0,0,0)'], [0.60, 'rgba(0,0,0,0)'], [0.80, 'rgba(70,150,255,0.30)'], [1, 'rgba(0,0,0,0)']]);
+  rim.rotation.x = -Math.PI / 2;
+  rim.position.set(0, 0.004, 0);
+  scene.add(rim);
+
+  var pool = glowPlane(2.6, [[0, 'rgba(120,220,255,0.32)'], [0.45, 'rgba(80,110,255,0.12)'], [1, 'rgba(0,0,0,0)']]);
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(0, 0.03, 0.25);
+  scene.add(pool);
+
+  // ---------- floating lyric layers ----------
+  var layers = [
+    { text: '回响', fontSize: 200, y: 2.45, z: -2.00, h: 0.34, opacity: 0.30 },
+    { text: '视觉', fontSize: 240, y: 2.05, z: -1.10, h: 0.52, opacity: 0.55 },
+    { text: '舞动', fontSize: 300, y: 1.42, z: 0.25, h: 0.95, opacity: 1.00 }
+  ];
+
+  var glyphs = new THREE.Group();
+  scene.add(glyphs);
+
+  layers.forEach(function (layer) {
+    var t = textTexture(layer.text, { fontSize: layer.fontSize });
+    var w = layer.h * t.aspect;
+    var mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, layer.h),
+      new THREE.MeshBasicMaterial({
+        map: t.tex, transparent: true, blending: THREE.AdditiveBlending,
+        depthWrite: false, opacity: layer.opacity
+      })
+    );
+    mesh.position.set(0, layer.y, layer.z);
+    glyphs.add(mesh);
+  });
+
+  // warm bloom behind the main line
+  var keyGlow = glowPlane(3.9, [[0, 'rgba(190,110,255,0.30)'], [0.45, 'rgba(70,40,150,0.12)'], [1, 'rgba(0,0,0,0)']]);
+  keyGlow.position.set(0, 1.55, -0.50);
+  scene.add(keyGlow);
+
+  // ---------- particles ----------
+  var dotTex = radialTexture([[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(180,230,255,0.65)'], [1, 'rgba(160,220,255,0)']], 64);
+  var CO = 340;
+  var pos = new Float32Array(CO * 3);
+  var col = new Float32Array(CO * 3);
+  for (var i = 0; i < CO; i++) {
+    var a = Math.random() * Math.PI * 2;
+    var r = 0.95 + Math.pow(Math.random(), 0.55) * 3.0;
+    pos[i * 3] = Math.cos(a) * r;
+    pos[i * 3 + 1] = 0.10 + Math.pow(Math.random(), 1.6) * 3.2;
+    pos[i * 3 + 2] = Math.sin(a) * r * 0.88;
+    var mix = Math.random();
+    col[i * 3] = 0.62 + 0.38 * mix;
+    col[i * 3 + 1] = 0.88;
+    col[i * 3 + 2] = 1.0;
+  }
+  var pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  var pm = new THREE.PointsMaterial({
+    size: 0.078, map: dotTex, vertexColors: true, transparent: true,
+    opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  scene.add(new THREE.Points(pg, pm));
+
+  glyphs.children.forEach(function (child) {
+    child.quaternion.copy(camera.quaternion);
+  });
+  renderer.render(scene, camera);
+  window.__iconReady = true;
+  window.__iconInfo = { size: SIZE, layers: layers.map(function (l) { return l.text; }) };
+})();
+</script>
+</body>
+</html>

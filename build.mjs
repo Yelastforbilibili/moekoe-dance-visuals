@@ -25,6 +25,9 @@ const SIZE_WARN_DEV_BYTES = 4 * 1024 * 1024;
 /** 运行时素材：移植层要通过 chrome-extension:// 取的文件（manifest 里必须同步声明 WAR） */
 const RUNTIME_ASSETS = [
   { from: join(here, 'vendor', 'mineradio', 'vendor', 'music-tempo.min.js'), to: 'vendor/music-tempo.min.js' },
+  // 插件图标：manifest.icons 指向包根（只放 128，宿主会自行缩放）；
+  // 市场索引会取 icons 的第一个值拼成 public/<文件名>，所以仓库里必须有 public/icon.png。
+  { from: join(here, 'src', 'assets', 'icons', 'icon.png'), to: 'icon.png' },
   {
     from: join(here, 'vendor', 'mineradio', 'assets', 'skull-decimation-points.bin'),
     to: 'assets/skull-decimation-points.bin'

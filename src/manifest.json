@@ -11,6 +11,9 @@
   "plugin_id": "wudong-visuals",
   "minversion": "1.7.2",
   "permissions": ["storage"],
+  "icons": {
+    "128": "icon.png"
+  },
   "web_accessible_resources": [
     {
       "resources": [
