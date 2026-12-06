@@ -33,7 +33,7 @@ function resolveAssets(): ExtensionAssets {
     }
   };
   return {
-    skullBinUrl: url('assets/skull-decimation-points.bin'),
+    skullBinUrl: url('assets/skull-decimation-points.dat'),
     tempoScriptUrl: url('vendor/music-tempo.min.js'),
     workshopBridgeUrl: url('vendor/sonic-workshop/mineradio-bridge.html')
   };

@@ -18,7 +18,7 @@
     {
       "resources": [
         "vendor/music-tempo.min.js",
-        "assets/skull-decimation-points.bin",
+        "assets/skull-decimation-points.dat",
         "vendor/sonic-workshop/mineradio-bridge.html",
         "vendor/sonic-workshop/project.json",
         "vendor/sonic-workshop/assets/*"

@@ -30,7 +30,7 @@ const RUNTIME_ASSETS = [
   { from: join(here, 'src', 'assets', 'icons', 'icon.png'), to: 'icon.png' },
   {
     from: join(here, 'vendor', 'mineradio', 'assets', 'skull-decimation-points.bin'),
-    to: 'assets/skull-decimation-points.bin'
+    to: 'assets/skull-decimation-points.dat'
   },
   {
     // Sonic Workshop 桥页面（preset 8 的 iframe 源）连同它自己的 assets 一起搬。
