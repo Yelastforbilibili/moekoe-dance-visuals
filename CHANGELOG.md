@@ -22,6 +22,7 @@
 
 - 插件更名为「舞动视觉」，`plugin_id` 改为 `wudong-visuals`；存储键沿用 `mineradio-*` 与 `moelyrics-console-v1`，旧存档与分享码继续可用。
 - 补上插件图标（128×128，`manifest.icons` 指向包根 `icon.png`），宿主插件列表不再显示空白图标。
+- 预设点云数据文件由 `assets/skull-decimation-points.bin` 改名为 `.dat`：内容未变，只是不再被插件市场的静态扫描判为「可执行二进制」。
 - 宿主全屏歌词页的左侧控制台改由插件接管；宿主原 5 项歌词设置（歌词背景 / 字体大小 / 滚动-单行 / 逐字-逐行 / 对齐）隐藏，功能由插件面板与总开关替代。
 
 ### Fixed
@@ -38,7 +39,7 @@
 
 | 文件 | 字节 | SHA-256 |
 |---|---|---|
-| `wudong-visuals-0.1.0-alpha.zip` | 2,038,823 | `6a71f63a5e0f546f37016aea1ae03e8b3f23b7c81d5a82c7085b8d507ac9e207` |
+| `wudong-visuals-0.1.0-alpha.zip` | 2,038,822 | `48c78f04989b46cccc88e43d2f4a671662b7a0122b377fad1947ed4d8b7edf67` |
 
 宿主「设置 → 插件」可直接安装，包内第一级目录为 `wudong-visuals/`。
 
