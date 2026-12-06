@@ -38,7 +38,7 @@
 
 | 文件 | 字节 | SHA-256 |
 |---|---|---|
-| `wudong-visuals-0.1.0-alpha.zip` | 2,044,902 | `e1b33310b03972a47d5fc87922d84ed5bbe0846bb6d1772190df90ca3c0c0b28` |
+| `wudong-visuals-0.1.0-alpha.zip` | 2,038,823 | `6a71f63a5e0f546f37016aea1ae03e8b3f23b7c81d5a82c7085b8d507ac9e207` |
 
 宿主「设置 → 插件」可直接安装，包内第一级目录为 `wudong-visuals/`。
 
