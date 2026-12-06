@@ -127,3 +127,7 @@ node build.mjs --deploy            # esbuild 两个入口 + 写 content-port.js 
 本仓库整体 **GPL-3.0-only**（见 [`LICENSE`](LICENSE)）。上游 Mineradio 同为 GPL-3.0-only，因此本插件必须以同一协议发布。
 
 随附第三方：three.js r128（MIT）、music-tempo（MIT）、**gsap 3.15（GreenSock Standard License，非 MIT）**、骷髅点云与 Sonic Workshop 桥（随上游 GPL-3.0）。逐条说明见 [`NOTICE.md`](NOTICE.md)。
+
+---
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
