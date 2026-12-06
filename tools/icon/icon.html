@@ -23,8 +23,8 @@
 
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  camera.position.set(0.60, 3.42, 4.30);
-  camera.lookAt(new THREE.Vector3(0, 1.02, 0));
+  camera.position.set(0.52, 2.75, 4.55);
+  camera.lookAt(new THREE.Vector3(0, 0.92, 0));
 
   function radialTexture(stops, size) {
     var s = size || 256;
@@ -95,9 +95,9 @@
     var probe = document.createElement('canvas').getContext('2d');
     probe.font = weight + ' ' + fontSize + 'px ' + family;
     var tw = Math.ceil(probe.measureText(text).width);
-    var pad = Math.round(fontSize * 0.40);
+    var pad = Math.round(fontSize * 0.22);
     var w = tw + pad * 2;
-    var h = Math.ceil(fontSize * 1.72);
+    var h = Math.ceil(fontSize * 1.24);
     var c = document.createElement('canvas');
     c.width = w; c.height = h;
     var g = c.getContext('2d');
@@ -143,40 +143,43 @@
 
   // ---------- disc ----------
   var disc = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.9, 3.9),
+    new THREE.PlaneGeometry(3.6, 3.6),
     new THREE.MeshBasicMaterial({ map: vinylTexture(), transparent: true, depthWrite: false })
   );
   disc.rotation.x = -Math.PI / 2;
+  disc.position.set(0, -0.55, 0);
   scene.add(disc);
 
   var rim = glowPlane(5.4, [[0, 'rgba(0,0,0,0)'], [0.60, 'rgba(0,0,0,0)'], [0.80, 'rgba(70,150,255,0.18)'], [1, 'rgba(0,0,0,0)']]);
   rim.rotation.x = -Math.PI / 2;
-  rim.position.set(0, 0.004, 0);
+  rim.position.set(0, -0.546, 0);
   scene.add(rim);
 
   var pool = glowPlane(2.5, [[0, 'rgba(120,220,255,0.30)'], [0.45, 'rgba(80,110,255,0.11)'], [1, 'rgba(0,0,0,0)']]);
   pool.rotation.x = -Math.PI / 2;
-  pool.position.set(0, 0.03, 0.35);
+  pool.position.set(0, -0.52, 0.35);
   scene.add(pool);
 
   // contact shadow under the nearest line (grounds it on the disc)
   var shadow = glowPlane(2.2, [[0, 'rgba(0,0,0,0.55)'], [0.55, 'rgba(0,0,0,0.22)'], [1, 'rgba(0,0,0,0)']]);
   shadow.material.blending = THREE.NormalBlending;
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(0, 0.02, 0.75);
+  shadow.position.set(0, -0.53, 0.75);
   scene.add(shadow);
 
-  // ---------- floating lyrics: tilted panels stacked in depth ----------
-  // 三层沿视线方向叠放，越靠中心（近）越大越亮；每层都有俯仰与偏航，形成透视收缩。
-  // 三层像扇面一样朝镜头张开：越远越后仰、越小越淡，最近一层近乎正面 ——
-  // 靠「俯仰差异 + 尺寸衰减 + 近层遮挡」表现 3D，而不是靠拉大间距。
+  // ---------- floating lyrics: one lyric wall, five lines ----------
+  // 与插件舞台一致：五行歌词同向、整体轻微仰角，中间行最大最亮（当前行），
+  // 上下行依次缩小变淡；深度只靠尺寸/亮度/极小的 z 偏移表达，不做逐层扭曲。
   var layers = [
-    { text: '回响', fontSize: 190, y: 1.98, z: -1.40, rx: -0.74, ry: 0.32, h: 0.40, opacity: 0.34 },
-    { text: '视觉', fontSize: 230, y: 1.56, z: -0.42, rx: -0.46, ry: 0.15, h: 0.54, opacity: 0.64 },
-    { text: '舞动', fontSize: 300, y: 1.14, z: 0.52, rx: -0.17, ry: -0.05, h: 0.76, opacity: 1.00 }
+    { text: '回响', fontSize: 190, y: 1.76, z: -0.16, h: 0.26, opacity: 0.34 },
+    { text: '星海', fontSize: 210, y: 1.40, z: -0.08, h: 0.36, opacity: 0.55 },
+    { text: '视觉', fontSize: 300, y: 0.76, z: 0.14, h: 0.74, opacity: 1.00 },
+    { text: '舞动', fontSize: 210, y: 0.12, z: -0.06, h: 0.38, opacity: 0.66 },
+    { text: '光影', fontSize: 190, y: -0.24, z: -0.14, h: 0.28, opacity: 0.40 }
   ];
 
   var glyphs = new THREE.Group();
+  glyphs.rotation.set(-0.10, 0.04, 0);
   scene.add(glyphs);
 
   layers.forEach(function (layer) {
@@ -185,12 +188,12 @@
     var mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(w, layer.h),
       new THREE.MeshBasicMaterial({
-        map: t.tex, transparent: true, depthWrite: true, depthTest: true,
-        alphaTest: 0.03, opacity: layer.opacity
+        map: t.tex, transparent: true, depthWrite: false, depthTest: false,
+        alphaTest: 0.02, opacity: layer.opacity
       })
     );
+    mesh.renderOrder = 10;
     mesh.position.set(0, layer.y, layer.z);
-    mesh.rotation.set(layer.rx, layer.ry, 0);
     glyphs.add(mesh);
   });
 
