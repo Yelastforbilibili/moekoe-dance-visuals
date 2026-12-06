@@ -1,0 +1,465 @@
+{
+  "source": "_reference/Mineradio-paused-main",
+  "takenAt": "2026-11-28",
+  "loaderOrder": [
+    "00-state/00-core-stores.js",
+    "00-state/01-perf-render-state.js",
+    "00-state/02-preferences-ui-modes.js",
+    "00-state/03-beat-dj-state.js",
+    "00-state/04-fx-defaults.js",
+    "00-state/05-packaged-fx-archive.js",
+    "00-state/06-fx-runtime-layout.js",
+    "00-state/07-ui-playback-runtime.js",
+    "00-state/08-desktop-render-power.js",
+    "00-state/09-performance-probe.js",
+    "00-state/10-frame-scheduler.js",
+    "00-state/11-system-memory-controls.js",
+    "01-scene/00-renderer-quality.js",
+    "01-scene/01-orbit-free-camera.js",
+    "01-scene/02-beat-camera-runtime.js",
+    "01-scene/03-focus-cinema-camera.js",
+    "01-scene/04-bottom-controls-cursor.js",
+    "02-visual/00-pointer-cover-particles.js",
+    "02-visual/01-float-skull-backcover.js",
+    "02-visual/02-lyrics-state-layout.js",
+    "02-visual/03-lyrics-star-river.js",
+    "02-visual/04-visual-settings-persistence.js",
+    "02-visual/05-lyrics-fonts-texture.js",
+    "02-visual/06-custom-background-colorlab.js",
+    "02-visual/07-lyrics-palette-text-utils.js",
+    "02-visual/08-lyrics-display-modes.js",
+    "02-visual/09-lyrics-payloads.js",
+    "02-visual/10-lyrics-mask-textures.js",
+    "02-visual/11-lyrics-shaders.js",
+    "02-visual/12-lyrics-row-layers.js",
+    "02-visual/13-lyrics-mesh-build.js",
+    "02-visual/14-stage-lyrics-rendering.js",
+    "02-visual/15-ripples-cover-depth.js",
+    "03-beat/00-tempo-worker-cache-prefetch.js",
+    "03-beat/01-audio-beat-analysis.js",
+    "03-beat/04-beat-map-runtime.js",
+    "03-beat/05-cover-loading-crop.js",
+    "03-beat/06-sonic-audio-monitor.js",
+    "04-shelf/00-layout-hover.js",
+    "04-shelf/02-rebuild-panel-sync.js",
+    "05-playback/00-api-quality-output.js",
+    "05-playback/01-cover-custom-map.js",
+    "05-playback/06-track-detail-lyrics-actions.js",
+    "05-playback/07-search.js",
+    "05-playback/08-audio-graph-controls.js",
+    "06-lyrics/00-lyrics-fetch-parse.js",
+    "06-lyrics/04-progress-seek.js",
+    "06-lyrics/06-lyric-timing-offset.js",
+    "07-fx/00-preset-archive-data.js",
+    "07-fx/01-lyric-color-controls.js",
+    "07-fx/02-accent-background-controls.js",
+    "07-fx/03-cover-picker-fonts.js",
+    "07-fx/04-preset-grid-uniforms.js",
+    "07-fx/05-fx-panel-performance.js",
+    "07-fx/06-hotkeys.js",
+    "07-fx/07-bindings-shelf-immersive.js",
+    "07-fx/09-console-workspace.js",
+    "09-idle-toast-libraries.js",
+    "10-shell/00-gesture-control.js",
+    "10-shell/01-viewport-resize-shortcuts.js",
+    "10-shell/02-peek-panels-upload.js",
+    "11-main-loop.js"
+  ],
+  "files": [
+    {
+      "path": "00-state/00-core-stores.js",
+      "bytes": 12043,
+      "loc": 212
+    },
+    {
+      "path": "00-state/01-perf-render-state.js",
+      "bytes": 3191,
+      "loc": 78
+    },
+    {
+      "path": "00-state/02-preferences-ui-modes.js",
+      "bytes": 16700,
+      "loc": 372
+    },
+    {
+      "path": "00-state/03-beat-dj-state.js",
+      "bytes": 4294,
+      "loc": 164
+    },
+    {
+      "path": "00-state/04-fx-defaults.js",
+      "bytes": 6408,
+      "loc": 214
+    },
+    {
+      "path": "00-state/05-packaged-fx-archive.js",
+      "bytes": 724,
+      "loc": 14
+    },
+    {
+      "path": "00-state/06-fx-runtime-layout.js",
+      "bytes": 4077,
+      "loc": 69
+    },
+    {
+      "path": "00-state/07-ui-playback-runtime.js",
+      "bytes": 1848,
+      "loc": 45
+    },
+    {
+      "path": "00-state/08-desktop-render-power.js",
+      "bytes": 21848,
+      "loc": 482
+    },
+    {
+      "path": "00-state/09-performance-probe.js",
+      "bytes": 6236,
+      "loc": 223
+    },
+    {
+      "path": "00-state/10-frame-scheduler.js",
+      "bytes": 2170,
+      "loc": 74
+    },
+    {
+      "path": "00-state/11-system-memory-controls.js",
+      "bytes": 11766,
+      "loc": 252
+    },
+    {
+      "path": "01-scene/00-renderer-quality.js",
+      "bytes": 8799,
+      "loc": 193
+    },
+    {
+      "path": "01-scene/01-orbit-free-camera.js",
+      "bytes": 20132,
+      "loc": 505
+    },
+    {
+      "path": "01-scene/02-beat-camera-runtime.js",
+      "bytes": 46648,
+      "loc": 1015
+    },
+    {
+      "path": "01-scene/03-focus-cinema-camera.js",
+      "bytes": 14255,
+      "loc": 315
+    },
+    {
+      "path": "01-scene/04-bottom-controls-cursor.js",
+      "bytes": 13089,
+      "loc": 354
+    },
+    {
+      "path": "02-visual/00-pointer-cover-particles.js",
+      "bytes": 53435,
+      "loc": 1188
+    },
+    {
+      "path": "02-visual/01-float-skull-backcover.js",
+      "bytes": 39630,
+      "loc": 826
+    },
+    {
+      "path": "02-visual/02-lyrics-state-layout.js",
+      "bytes": 4588,
+      "loc": 111
+    },
+    {
+      "path": "02-visual/03-lyrics-star-river.js",
+      "bytes": 9703,
+      "loc": 214
+    },
+    {
+      "path": "02-visual/04-visual-settings-persistence.js",
+      "bytes": 78291,
+      "loc": 1075
+    },
+    {
+      "path": "02-visual/05-lyrics-fonts-texture.js",
+      "bytes": 13463,
+      "loc": 319
+    },
+    {
+      "path": "02-visual/06-custom-background-colorlab.js",
+      "bytes": 13738,
+      "loc": 300
+    },
+    {
+      "path": "02-visual/07-lyrics-palette-text-utils.js",
+      "bytes": 26986,
+      "loc": 576
+    },
+    {
+      "path": "02-visual/08-lyrics-display-modes.js",
+      "bytes": 9118,
+      "loc": 171
+    },
+    {
+      "path": "02-visual/09-lyrics-payloads.js",
+      "bytes": 8703,
+      "loc": 219
+    },
+    {
+      "path": "02-visual/10-lyrics-mask-textures.js",
+      "bytes": 42012,
+      "loc": 915
+    },
+    {
+      "path": "02-visual/11-lyrics-shaders.js",
+      "bytes": 7869,
+      "loc": 142
+    },
+    {
+      "path": "02-visual/12-lyrics-row-layers.js",
+      "bytes": 89472,
+      "loc": 1787
+    },
+    {
+      "path": "02-visual/13-lyrics-mesh-build.js",
+      "bytes": 25153,
+      "loc": 491
+    },
+    {
+      "path": "02-visual/14-stage-lyrics-rendering.js",
+      "bytes": 154424,
+      "loc": 3207
+    },
+    {
+      "path": "02-visual/15-ripples-cover-depth.js",
+      "bytes": 24977,
+      "loc": 651
+    },
+    {
+      "path": "03-beat/00-tempo-worker-cache-prefetch.js",
+      "bytes": 18431,
+      "loc": 467
+    },
+    {
+      "path": "03-beat/01-audio-beat-analysis.js",
+      "bytes": 38430,
+      "loc": 761
+    },
+    {
+      "path": "03-beat/04-beat-map-runtime.js",
+      "bytes": 5876,
+      "loc": 125
+    },
+    {
+      "path": "03-beat/05-cover-loading-crop.js",
+      "bytes": 13226,
+      "loc": 356
+    },
+    {
+      "path": "03-beat/06-sonic-audio-monitor.js",
+      "bytes": 32882,
+      "loc": 736
+    },
+    {
+      "path": "04-shelf/00-layout-hover.js",
+      "bytes": 13178,
+      "loc": 271
+    },
+    {
+      "path": "04-shelf/02-rebuild-panel-sync.js",
+      "bytes": 3015,
+      "loc": 79
+    },
+    {
+      "path": "05-playback/00-api-quality-output.js",
+      "bytes": 51407,
+      "loc": 992
+    },
+    {
+      "path": "05-playback/01-cover-custom-map.js",
+      "bytes": 3983,
+      "loc": 94
+    },
+    {
+      "path": "05-playback/06-track-detail-lyrics-actions.js",
+      "bytes": 76361,
+      "loc": 1631
+    },
+    {
+      "path": "05-playback/07-search.js",
+      "bytes": 61532,
+      "loc": 1315
+    },
+    {
+      "path": "05-playback/08-audio-graph-controls.js",
+      "bytes": 30266,
+      "loc": 747
+    },
+    {
+      "path": "06-lyrics/00-lyrics-fetch-parse.js",
+      "bytes": 32598,
+      "loc": 681
+    },
+    {
+      "path": "06-lyrics/04-progress-seek.js",
+      "bytes": 23633,
+      "loc": 508
+    },
+    {
+      "path": "06-lyrics/06-lyric-timing-offset.js",
+      "bytes": 10448,
+      "loc": 261
+    },
+    {
+      "path": "07-fx/00-preset-archive-data.js",
+      "bytes": 68512,
+      "loc": 1384
+    },
+    {
+      "path": "07-fx/01-lyric-color-controls.js",
+      "bytes": 5015,
+      "loc": 100
+    },
+    {
+      "path": "07-fx/02-accent-background-controls.js",
+      "bytes": 58168,
+      "loc": 1170
+    },
+    {
+      "path": "07-fx/03-cover-picker-fonts.js",
+      "bytes": 13296,
+      "loc": 320
+    },
+    {
+      "path": "07-fx/04-preset-grid-uniforms.js",
+      "bytes": 5723,
+      "loc": 126
+    },
+    {
+      "path": "07-fx/05-fx-panel-performance.js",
+      "bytes": 46074,
+      "loc": 858
+    },
+    {
+      "path": "07-fx/06-hotkeys.js",
+      "bytes": 15762,
+      "loc": 358
+    },
+    {
+      "path": "07-fx/07-bindings-shelf-immersive.js",
+      "bytes": 46974,
+      "loc": 752
+    },
+    {
+      "path": "07-fx/09-console-workspace.js",
+      "bytes": 56782,
+      "loc": 1077
+    },
+    {
+      "path": "09-idle-toast-libraries.js",
+      "bytes": 35622,
+      "loc": 806
+    },
+    {
+      "path": "10-shell/00-gesture-control.js",
+      "bytes": 33975,
+      "loc": 804
+    },
+    {
+      "path": "10-shell/01-viewport-resize-shortcuts.js",
+      "bytes": 3976,
+      "loc": 91
+    },
+    {
+      "path": "10-shell/02-peek-panels-upload.js",
+      "bytes": 23420,
+      "loc": 468
+    },
+    {
+      "path": "11-main-loop.js",
+      "bytes": 35873,
+      "loc": 704
+    }
+  ],
+  "html": [
+    {
+      "path": "html/fx-panel.html",
+      "lines": 764,
+      "bytes": 59788
+    },
+    {
+      "path": "html/fx-fab.html",
+      "lines": 11,
+      "bytes": 514
+    },
+    {
+      "path": "html/canvas-container.html",
+      "lines": 1,
+      "bytes": 38
+    },
+    {
+      "path": "html/sonic-monitor.html",
+      "lines": 1,
+      "bytes": 85
+    }
+  ],
+  "css": {
+    "path": "css/fx-panel.css",
+    "rules": 397,
+    "bytes": 79574
+  },
+  "windowRefs": {
+    "unique": [
+      "AbortController",
+      "AudioContext",
+      "IntersectionObserver",
+      "MineradioSonicTopography",
+      "MineradioSonicWorkshop",
+      "MusicTempo",
+      "MutationObserver",
+      "OfflineAudioContext",
+      "__mineradioDebugLoading",
+      "__mineradioLyricBuildStats",
+      "__mineradioLyricDisposeStats",
+      "__mineradioLyricQualityStats",
+      "__mineradioLyricResidentStats",
+      "__mineradioLyricUploadBudgetStats",
+      "__mineradioMainFrameGates",
+      "__mineradioPerf",
+      "__mineradioPerfSnapshot",
+      "__mineradioRenderPerf",
+      "addEventListener",
+      "cancelIdleCallback",
+      "desktopWindow",
+      "devicePixelRatio",
+      "getComputedStyle",
+      "getSonicAudioMonitorSnapshot",
+      "gsap",
+      "indexedDB",
+      "innerHeight",
+      "innerWidth",
+      "matchMedia",
+      "navigator",
+      "performance",
+      "prompt",
+      "refreshSonicAudioMonitorUi",
+      "requestAnimationFrame",
+      "requestIdleCallback",
+      "rollbackFxConsoleHistoryTo",
+      "stepSonicAudioMonitor",
+      "toggleSonicAudioMonitorPanel",
+      "toggleStartupAutoplay",
+      "toggleStartupFastSkip",
+      "undoFxConsoleHistory",
+      "webkitAudioContext",
+      "webkitOfflineAudioContext"
+    ],
+    "count": 215
+  },
+  "windowRefsDeclaredAtTopLevel": [
+    "getSonicAudioMonitorSnapshot",
+    "refreshSonicAudioMonitorUi",
+    "rollbackFxConsoleHistoryTo",
+    "stepSonicAudioMonitor",
+    "toggleSonicAudioMonitorPanel",
+    "toggleStartupAutoplay",
+    "toggleStartupFastSkip",
+    "undoFxConsoleHistory"
+  ]
+}

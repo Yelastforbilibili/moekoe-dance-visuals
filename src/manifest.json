@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "舞动视觉",
+  "version": "0.1.0",
+  "version_name": "0.1.0-alpha",
+  "description": "把 Mineradio 的 3D 歌词舞台与视觉控制台移植进 MoeKoe 全屏歌词页：13 种粒子预设、逐字擦除、节拍镜头、可调歌词外观。",
+  "author": {
+    "name": "Yelastforbilibili"
+  },
+  "moekoe": true,
+  "plugin_id": "wudong-visuals",
+  "minversion": "1.7.2",
+  "permissions": ["storage"],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "vendor/music-tempo.min.js",
+        "assets/skull-decimation-points.bin",
+        "vendor/sonic-workshop/mineradio-bridge.html",
+        "vendor/sonic-workshop/project.json",
+        "vendor/sonic-workshop/assets/*"
+      ],
+      "matches": ["file:///*", "http://localhost:8080/*"]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["file:///*", "http://localhost:8080/*"],
+      "js": ["content-isolated.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": ["file:///*", "http://localhost:8080/*"],
+      "js": ["content-port.js", "content-main.js"],
+      "run_at": "document_start",
+      "all_frames": false,
+      "world": "MAIN"
+    }
+  ]
+}

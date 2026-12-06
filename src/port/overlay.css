@@ -1,0 +1,512 @@
+/* 我们自己的样式：只负责「把移植层装进宿主歌词页」这一层外壳。
+ * 移植层自身的样式来自 vendor/mineradio/css/fx-panel.css（已收窄到 #moelyrics-overlay）。
+ *
+ * 层级（实测自宿主，见 docs/research/C-host.md）：
+ *   .lyrics-screen 是 fixed/z1 的容器，里面已经有 close-btn(z99)、设置面板(z101)、左侧区、#lyrics-container
+ *   我们的根节点插进 .lyrics-screen，用 z-index 夹在「背景之上、宿主 UI 之下」
+ */
+
+#moelyrics-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  /* 原版舞台底色是 body{background:#000}（_reference public/css/index.css:346-348），
+     宿主的歌词页背景是「模糊封面」，不盖掉的话就不是 Mineradio 的暗场观感 */
+  background: #000;
+  /* 默认整层不吃事件：宿主自己的按钮、进度条、歌词区要保持可点 */
+  pointer-events: none;
+  contain: layout paint;
+  isolation: isolate;
+}
+
+/* 封面模糊底：原版 index.html:74-75 的 #album-bg / #album-bg-next，
+   由 03-beat/05-cover-loading-crop.js:81 setAlbumBackground() 填 background-image 并加 .visible。
+   下面是 index.css:1063-1081 的原文（只把 var() 换成各自的默认值，取值不变） */
+#moelyrics-overlay > #album-bg,
+#moelyrics-overlay > #album-bg-next {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: 50% 50%;
+  filter: blur(120px) brightness(0.18) saturate(1.5);
+  transform: scale(1.4);
+  transform-origin: 50% 50%;
+  transition: opacity 760ms cubic-bezier(0.16, 1, 0.3, 1), background-position 0.22s ease, transform 0.22s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#moelyrics-overlay > #album-bg.visible,
+#moelyrics-overlay > #album-bg-next.visible {
+  opacity: 1;
+}
+
+#moelyrics-overlay > #canvas-container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* 原版舞台要能拖拽旋转 / 滚轮推拉（00-pointer-cover-particles.js 的指针交互），
+     所以这一层必须吃指针事件；宿主自己的控件在上面（left-section z3 / close-btn z99），不受影响 */
+  pointer-events: auto;
+  cursor: grab;
+}
+
+#moelyrics-overlay > #canvas-container:active {
+  cursor: grabbing;
+}
+
+#moelyrics-overlay canvas {
+  display: block;
+}
+
+/* 原版这个 div 是空的（歌词由 WebGL 画在 canvas 里），保留它是因为它是布局锚点 */
+#moelyrics-overlay > #stage-lyrics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 面板与它的唤起按钮是唯一需要接收鼠标的部分（触发生效条件与热区由移植层自己算） */
+#moelyrics-overlay > #fx-fab,
+#moelyrics-overlay > #fx-fab-hide-btn,
+#moelyrics-overlay > #fx-panel {
+  pointer-events: auto;
+}
+
+/* 未挂到歌词页时整层不可见，但保持存在（移植层是常驻的，不反复重建） */
+#moelyrics-overlay[data-state='detached'] {
+  display: none;
+}
+
+/* Sonic Workshop 层（preset 8 = 音域回响·Wallpaper Engine）。
+   原文照抄 `public/css/index.css:1096-1122`（`#sonic-workshop-layer` 与它的 iframe），
+   只把 fixed 改成 absolute 并收窄到 overlay 里；层级 0 = 在 canvas(1) 之下、
+   在封面模糊底(0) 之上 —— 原版里它也是场景底图。iframe 内容是扩展自己的桥页面。 */
+#moelyrics-overlay > #sonic-workshop-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none !important;
+  background: #000;
+  opacity: 0;
+  transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#moelyrics-overlay > #sonic-workshop-layer iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+  pointer-events: none !important;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 宿主歌词 DOM：D3 = 隐藏但保留（保留是为了宿主自己的滚动/高亮逻辑继续正常跑）。
+   只在舞台真正挂上时隐藏：挂载中途可能先移除 overlay 再挂回来，若此时仍隐藏宿主歌词，
+   歌词页会呈现「背景变黑、宿歌词消失、舞台还没出图」的空页。 */
+body.moelyrics-port:has(#moelyrics-overlay[data-state='attached']) #lyrics-container #lyrics {
+  visibility: hidden;
+}
+
+/* 宿主的播放控件（左栏）必须浮在舞台之上，否则整层被 #000 盖住就再也点不到了。
+   只提层级，不动任何尺寸/颜色。close-btn(z99) 与设置面板(z101) 本来就在上面。 */
+body.moelyrics-port .lyrics-screen .left-section,
+body.moelyrics-port .lyrics-screen .lyrics-mode-btn {
+  position: relative;
+  z-index: 3;
+}
+
+/* bug1：插件接管歌词页时，宿主那套「歌词背景」必须整体退场。
+   宿主结构（PlayerControl.vue:352-357 + PlayerControl.scss:652-695）：
+     .lyrics-bg          fixed / z100 / background-image = 用户设置里的「歌词背景」
+       ├─ .lyrics-bg-image   absolute / 封面或模糊图 / opacity 1
+       └─ .lyrics-screen     fixed / z1 / background:#1616169c / backdrop-filter:blur(18px)
+   我们只把 #moelyrics-overlay 插进 .lyrics-screen，所以宿主那两层会以「半透明 + 模糊」
+   的形式留在舞台下面（用户观感就是：原版歌词背景没删掉，变成一层透明的东西透出来）。
+   Mineradio 的暗场是 body{background:#000}（_reference public/css/index.css:346-348），
+   这里把它们彻底摘掉；总开关关闭（body.moelyrics-off）时不生效，宿主原样回来。 */
+body.moelyrics-port:not(.moelyrics-off) .lyrics-bg {
+  background-image: none !important;
+  background-color: #000 !important;
+}
+
+body.moelyrics-port:not(.moelyrics-off) .lyrics-bg .lyrics-bg-image {
+  display: none !important;
+}
+
+body.moelyrics-port:not(.moelyrics-off) .lyrics-screen {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 「没实现的控件」隐藏（不是删除）。
+   MR.state.hideInertControls() 在 bindFxPanel() 之后给两类节点打标：
+     - 结构性排除项：歌单架整页、桌面歌词组、玻璃与左栏组、系统页的启动/输出/内存组
+     - 死链控件：内联 onclick 的函数名在 __MR_HANDLERS 里查不到（点了必然没反应）
+   DOM 全部保留，以后真接上功能时去掉标记即可复活。 */
+#moelyrics-overlay #fx-panel [data-mr-inert='1'] {
+  display: none !important;
+}
+
+/* 视觉控制台打开时（#fx-panel 带 .peek），把宿主自己的右上「关闭箭头」(z99) 与右缘
+   「设置手柄」(z101) 淡出。原版没有这两个控件；它们压在面板右上角/右缘上会挡住折叠
+   标题与滚动条，看起来像面板被切了一刀。
+   不动 z-index：抬 overlay 根 z 会同时吃掉宿主控件的点击（面板外壳与宿主 chrome 谁在上
+   是宿主布局决定的，我们只在面板开着的这一小段时间让位）。
+   鼠标移开面板 → setPeek(false) → 170ms 后 .peek 移除 → 两个控件自动回来。 */
+body.moelyrics-port .lyrics-screen:has(#fx-panel.peek) .close-btn,
+body.moelyrics-port .lyrics-screen:has(#fx-panel.peek) .fullscreen-lyrics-settings {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.18s ease;
+}
+
+/* 提示条：原版 _reference public/css/index.css 的 `#toast` 与 `#toast.show` 原文。
+   移植层里 `00-state/09-idle-toast-libraries.js:484 showToast()` 是唯一往它写字的入口，
+   全移植集合有 243 处调用（预设切换、字体上传、颜色复位、歌单架…都靠它给反馈）。
+   外层 contain:layout paint 会把 position:fixed 收进 overlay，这里反而正是我们要的。 */
+#moelyrics-overlay #toast {
+  position: fixed;
+  z-index: 200;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: rgba(20, 20, 28, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  letter-spacing: 0.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(28px) saturate(1.45);
+  -webkit-backdrop-filter: blur(28px) saturate(1.45);
+}
+
+#moelyrics-overlay #toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ============================================================
+ * 宿主「原版控制台」增强（src/port/host-console.ts）
+ *   右上角宿主设置面板的 5 项在我们接管后全部失效，改用下面这套
+ *   「透明度 / DIY / 重置位置 / 重置大小」面板替代。
+ * ============================================================ */
+
+/* 宿主原设置面板：内容已废，直接隐藏（我们的面板在同一位置） */
+body.moelyrics-port .fullscreen-lyrics-settings {
+  display: none !important;
+}
+
+#moelyrics-overlay #moelyrics-console-panel {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  z-index: 30;
+  /* 折叠时只把主体推出去，14px 把手永远留在视口内（否则点不到、也 hover 不开） */
+  transform: translate(calc(100% - 14px), -50%);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  align-items: center;
+  /* 折叠时只有 14px 把手可点；面板整体不接收点击，否则它透明的那片区域会盖住宿主的设置手柄 */
+  pointer-events: none;
+}
+
+#moelyrics-overlay #moelyrics-console-panel .mcp-handle {
+  pointer-events: auto;
+}
+
+#moelyrics-overlay #moelyrics-console-panel:hover,
+#moelyrics-overlay #moelyrics-console-panel:focus-within {
+  pointer-events: auto;
+}
+
+#moelyrics-overlay #moelyrics-console-panel:hover,
+#moelyrics-overlay #moelyrics-console-panel:focus-within {
+  transform: translate(0, -50%);
+}
+
+#moelyrics-overlay .mcp-handle {
+  width: 14px;
+  height: 56px;
+  border-radius: 8px 0 0 8px;
+  background: rgba(18, 18, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 0;
+  position: relative;
+  cursor: pointer;
+  flex: none;
+}
+
+/* 与宿主原设置手柄一致的「左指箭头」图标（FullscreenLyricsSettings.vue .settings-handle::before） */
+#moelyrics-overlay .mcp-handle::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-right: 6px solid rgba(255, 255, 255, 0.66);
+  transform: translateY(-50%);
+}
+
+#moelyrics-overlay .mcp-body {
+  width: 280px;
+  padding: 14px 14px 12px;
+  border-radius: 14px 0 0 14px;
+  background: rgba(18, 18, 18, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-right: 0;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+#moelyrics-overlay .mcp-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+#moelyrics-overlay .mcp-sub {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.42);
+  letter-spacing: 0.3px;
+}
+
+#moelyrics-overlay .mcp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#moelyrics-overlay .mcp-label {
+  font-size: 12px;
+  flex: none;
+}
+
+#moelyrics-overlay .mcp-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: #ffffff;
+  height: 18px;
+}
+
+#moelyrics-overlay .mcp-out {
+  flex: none;
+  width: 40px;
+  text-align: right;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+#moelyrics-overlay .mcp-group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#moelyrics-overlay .mcp-group-title {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+#moelyrics-overlay .mcp-seg,
+#moelyrics-overlay .mcp-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#moelyrics-overlay .mcp-actions {
+  grid-template-columns: 1fr;
+}
+
+#moelyrics-overlay .mcp-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.86);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+#moelyrics-overlay .mcp-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+#moelyrics-overlay .mcp-btn.active {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.92);
+  color: #111;
+  font-weight: 600;
+}
+
+#moelyrics-overlay .mcp-hint {
+  margin-top: 12px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.34);
+}
+
+/* ---------- DIY 判定框 ---------- */
+/* 判定框挂在宿主 `.lyrics-screen` 下（见 host-console.ts 的 placeFrame），因此可以独立于
+   overlay 的层级直接盖在控制台（z-index:3）之上；整块框都是拖动热区，不只是虚线边。 */
+#moelyrics-overlay #moelyrics-diy-frame,
+.lyrics-screen > #moelyrics-diy-frame {
+  position: fixed;
+  z-index: 100;
+  border: 1px dashed rgba(255, 255, 255, 0.62);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: move;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#moelyrics-overlay #moelyrics-diy-frame[hidden] {
+  display: none !important;
+}
+
+#moelyrics-overlay .mdif-label,
+.lyrics-screen > #moelyrics-diy-frame .mdif-label {
+  position: absolute;
+  left: 0;
+  top: -22px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(18, 18, 18, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#moelyrics-overlay .mdif-handle,
+.lyrics-screen > #moelyrics-diy-frame .mdif-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+#moelyrics-overlay .mdif-handle[data-corner="nw"],
+.lyrics-screen > #moelyrics-diy-frame .mdif-handle[data-corner="nw"] { left: -7px; top: -7px; cursor: nwse-resize; }
+#moelyrics-overlay .mdif-handle[data-corner="ne"],
+.lyrics-screen > #moelyrics-diy-frame .mdif-handle[data-corner="ne"] { right: -7px; top: -7px; cursor: nesw-resize; }
+#moelyrics-overlay .mdif-handle[data-corner="sw"],
+.lyrics-screen > #moelyrics-diy-frame .mdif-handle[data-corner="sw"] { left: -7px; bottom: -7px; cursor: nesw-resize; }
+#moelyrics-overlay .mdif-handle[data-corner="se"],
+.lyrics-screen > #moelyrics-diy-frame .mdif-handle[data-corner="se"] { right: -7px; bottom: -7px; cursor: nwse-resize; }
+
+/* DIY 期间屏蔽控制台自身的点击，避免误触播放/进度条 */
+body.moelyrics-port .lyrics-screen .left-section[data-moelyrics-diy] > * {
+  pointer-events: none !important;
+}
+
+/* ---------- 插件总开关：关闭 = 把歌词页交回宿主原版 ---------- */
+/* 隐藏我们所有的舞台层（保留 overlay 根与「控制台」面板本身，否则关掉就再也打不开了） */
+body.moelyrics-port.moelyrics-off #moelyrics-overlay > #canvas-container,
+body.moelyrics-port.moelyrics-off #moelyrics-overlay > #stage-lyrics,
+body.moelyrics-port.moelyrics-off #moelyrics-overlay > #album-bg,
+body.moelyrics-port.moelyrics-off #moelyrics-overlay > #album-bg-next,
+body.moelyrics-port.moelyrics-off #moelyrics-overlay > #sonic-workshop-layer,
+body.moelyrics-port.moelyrics-off #moelyrics-overlay > #fx-fab,
+body.moelyrics-port.moelyrics-off #moelyrics-overlay > #fx-fab-hide-btn,
+body.moelyrics-port.moelyrics-off #moelyrics-overlay > #fx-panel {
+  display: none !important;
+}
+
+/* 放开宿主自己的歌词文本与那 5 项设置（默认被我们隐藏/压暗） */
+body.moelyrics-port.moelyrics-off #lyrics-container #lyrics {
+  visibility: visible !important;
+}
+
+body.moelyrics-port.moelyrics-off .lyrics-screen .fullscreen-lyrics-settings {
+  display: flex !important;
+}
+
+/* 关闭态下把 overlay 抬到宿主设置面板(z101)之上，让「控制台」面板仍可点；此时舞台层已全部隐藏，
+   所以 overlay 本身必须恢复透明 + 不接收点击（只留面板），否则会整屏盖住宿主。 */
+body.moelyrics-port.moelyrics-off #moelyrics-overlay {
+  z-index: 120;
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+body.moelyrics-port.moelyrics-off #moelyrics-overlay #moelyrics-console-panel,
+body.moelyrics-port.moelyrics-off #moelyrics-overlay #moelyrics-diy-frame {
+  pointer-events: auto !important;
+}
+
+/* 关闭态：把手让位给宿主原设置手柄（两者默认都在 right:0 / top:50%）。
+   我们的把手挪到右下角，宿主那 5 项原始设置恢复正常可操作。 */
+body.moelyrics-port.moelyrics-off #moelyrics-overlay #moelyrics-console-panel {
+  top: auto;
+  bottom: 96px;
+  transform: translate(calc(100% - 14px), 0);
+}
+
+body.moelyrics-port.moelyrics-off #moelyrics-overlay #moelyrics-console-panel:hover,
+body.moelyrics-port.moelyrics-off #moelyrics-overlay #moelyrics-console-panel:focus-within {
+  transform: translate(0, 0);
+}
+
+/* 关闭态下面板自带提示（.mcp-off-hint）与总开关仍在，其余控件由 .mcp-only-on.hidden 收起 */
+body.moelyrics-port #moelyrics-overlay .mcp-master {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+body.moelyrics-port #moelyrics-overlay .mcp-off-hint {
+  margin-top: 10px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+body.moelyrics-port #moelyrics-overlay .mcp-off-hint[hidden] {
+  display: none !important;
+}
+

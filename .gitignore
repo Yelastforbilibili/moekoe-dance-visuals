@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+probe/out/
+_reference/
+*.zip
+*.map
+*.tsbuildinfo
+writing-plan.md
+.DS_Store
+Thumbs.db
+release/
+probe/m0/
+probe/task/
+docs/[0-9]*.md
+
