@@ -35,8 +35,10 @@
 
 ### Downloads
 
-| 文件 | 说明 |
-|---|---|
-| `wudong-visuals-0.1.0-alpha.zip` | 宿主「设置 → 插件」可直接安装（包内第一级目录为 `wudong-visuals/`） |
+| 文件 | 字节 | SHA-256 |
+|---|---|---|
+| `wudong-visuals-0.1.0-alpha.zip` | 2,011,488 | `ba835afc36a687c8094166b88a3e3fa7d79cda427a5420ff3a754c9c7212cc3c` |
+
+宿主「设置 → 插件」可直接安装，包内第一级目录为 `wudong-visuals/`。
 
 安装后扩展目录：`%APPDATA%\moekoemusic\extensions\wudong-visuals\`。删除该目录并清掉 `mineradio-*` 与 `moelyrics-console-v1` 键即可恢复默认。
