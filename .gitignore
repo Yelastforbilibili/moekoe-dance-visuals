@@ -13,4 +13,5 @@ release/
 probe/m0/
 probe/task/
 docs/[0-9]*.md
-
+docs/research/
+docs/specs/
