@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <title>wudong icon</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #05070d; overflow: hidden; }
+  html, body { margin: 0; padding: 0; background: #04060c; overflow: hidden; }
   canvas { display: block; }
 </style>
 </head>
@@ -22,9 +22,9 @@
   document.body.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
-  var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-  camera.position.set(0, 2.85, 3.95);
-  camera.lookAt(new THREE.Vector3(0, 1.35, 0));
+  var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0.60, 3.42, 4.30);
+  camera.lookAt(new THREE.Vector3(0, 1.02, 0));
 
   function radialTexture(stops, size) {
     var s = size || 256;
@@ -35,8 +35,7 @@
     stops.forEach(function (st) { grad.addColorStop(st[0], st[1]); });
     g.fillStyle = grad;
     g.fillRect(0, 0, s, s);
-    var tex = new THREE.CanvasTexture(c);
-    return tex;
+    return new THREE.CanvasTexture(c);
   }
 
   function glowPlane(size, stops) {
@@ -96,9 +95,9 @@
     var probe = document.createElement('canvas').getContext('2d');
     probe.font = weight + ' ' + fontSize + 'px ' + family;
     var tw = Math.ceil(probe.measureText(text).width);
-    var pad = Math.round(fontSize * 0.45);
+    var pad = Math.round(fontSize * 0.40);
     var w = tw + pad * 2;
-    var h = Math.ceil(fontSize * 1.8);
+    var h = Math.ceil(fontSize * 1.72);
     var c = document.createElement('canvas');
     c.width = w; c.height = h;
     var g = c.getContext('2d');
@@ -110,22 +109,22 @@
     grad.addColorStop(0.5, c1);
     grad.addColorStop(1, c2);
     g.save();
-    g.globalAlpha = 0.34;
+    g.globalAlpha = 0.40;
     g.shadowColor = c2;
     g.shadowBlur = fontSize * 0.30;
     g.fillStyle = c2;
     g.fillText(text, w / 2, h / 2);
     g.restore();
     g.save();
-    g.globalAlpha = 0.75;
+    g.globalAlpha = 0.85;
     g.shadowColor = c1;
-    g.shadowBlur = fontSize * 0.10;
+    g.shadowBlur = fontSize * 0.09;
     g.fillStyle = grad;
     g.fillText(text, w / 2, h / 2);
     g.restore();
     g.save();
-    g.globalAlpha = 0.62;
-    g.fillStyle = 'rgba(246,253,255,0.72)';
+    g.globalAlpha = 0.7;
+    g.fillStyle = 'rgba(248,254,255,0.80)';
     g.fillText(text, w / 2, h / 2);
     g.restore();
     var tex = new THREE.CanvasTexture(c);
@@ -134,37 +133,47 @@
   }
 
   // ---------- backdrop ----------
-  var back = glowPlane(17, [[0, 'rgba(38,78,170,0.50)'], [0.42, 'rgba(22,34,92,0.22)'], [1, 'rgba(0,0,0,0)']]);
-  back.position.set(0, 1.6, -7.5);
+  var back = glowPlane(16, [[0, 'rgba(34,72,165,0.52)'], [0.42, 'rgba(20,32,88,0.22)'], [1, 'rgba(0,0,0,0)']]);
+  back.position.set(0.2, 1.5, -7.5);
   scene.add(back);
 
-  var backWarm = glowPlane(9, [[0, 'rgba(150,60,190,0.18)'], [0.5, 'rgba(60,20,90,0.07)'], [1, 'rgba(0,0,0,0)']]);
-  backWarm.position.set(1.4, 0.6, -6.5);
+  var backWarm = glowPlane(9, [[0, 'rgba(150,60,190,0.16)'], [0.5, 'rgba(60,20,90,0.07)'], [1, 'rgba(0,0,0,0)']]);
+  backWarm.position.set(1.9, 0.7, -6.2);
   scene.add(backWarm);
 
   // ---------- disc ----------
   var disc = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.6, 4.6),
+    new THREE.PlaneGeometry(3.9, 3.9),
     new THREE.MeshBasicMaterial({ map: vinylTexture(), transparent: true, depthWrite: false })
   );
   disc.rotation.x = -Math.PI / 2;
   scene.add(disc);
 
-  var rim = glowPlane(6.6, [[0, 'rgba(0,0,0,0)'], [0.60, 'rgba(0,0,0,0)'], [0.80, 'rgba(70,150,255,0.30)'], [1, 'rgba(0,0,0,0)']]);
+  var rim = glowPlane(5.4, [[0, 'rgba(0,0,0,0)'], [0.60, 'rgba(0,0,0,0)'], [0.80, 'rgba(70,150,255,0.18)'], [1, 'rgba(0,0,0,0)']]);
   rim.rotation.x = -Math.PI / 2;
   rim.position.set(0, 0.004, 0);
   scene.add(rim);
 
-  var pool = glowPlane(2.6, [[0, 'rgba(120,220,255,0.32)'], [0.45, 'rgba(80,110,255,0.12)'], [1, 'rgba(0,0,0,0)']]);
+  var pool = glowPlane(2.5, [[0, 'rgba(120,220,255,0.30)'], [0.45, 'rgba(80,110,255,0.11)'], [1, 'rgba(0,0,0,0)']]);
   pool.rotation.x = -Math.PI / 2;
-  pool.position.set(0, 0.03, 0.25);
+  pool.position.set(0, 0.03, 0.35);
   scene.add(pool);
 
-  // ---------- floating lyric layers ----------
+  // contact shadow under the nearest line (grounds it on the disc)
+  var shadow = glowPlane(2.2, [[0, 'rgba(0,0,0,0.55)'], [0.55, 'rgba(0,0,0,0.22)'], [1, 'rgba(0,0,0,0)']]);
+  shadow.material.blending = THREE.NormalBlending;
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(0, 0.02, 0.75);
+  scene.add(shadow);
+
+  // ---------- floating lyrics: tilted panels stacked in depth ----------
+  // 三层沿视线方向叠放，越靠中心（近）越大越亮；每层都有俯仰与偏航，形成透视收缩。
+  // 三层像扇面一样朝镜头张开：越远越后仰、越小越淡，最近一层近乎正面 ——
+  // 靠「俯仰差异 + 尺寸衰减 + 近层遮挡」表现 3D，而不是靠拉大间距。
   var layers = [
-    { text: '回响', fontSize: 200, y: 2.45, z: -2.00, h: 0.34, opacity: 0.30 },
-    { text: '视觉', fontSize: 240, y: 2.05, z: -1.10, h: 0.52, opacity: 0.55 },
-    { text: '舞动', fontSize: 300, y: 1.42, z: 0.25, h: 0.95, opacity: 1.00 }
+    { text: '回响', fontSize: 190, y: 1.98, z: -1.40, rx: -0.74, ry: 0.32, h: 0.40, opacity: 0.34 },
+    { text: '视觉', fontSize: 230, y: 1.56, z: -0.42, rx: -0.46, ry: 0.15, h: 0.54, opacity: 0.64 },
+    { text: '舞动', fontSize: 300, y: 1.14, z: 0.52, rx: -0.17, ry: -0.05, h: 0.76, opacity: 1.00 }
   ];
 
   var glyphs = new THREE.Group();
@@ -176,30 +185,26 @@
     var mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(w, layer.h),
       new THREE.MeshBasicMaterial({
-        map: t.tex, transparent: true, blending: THREE.AdditiveBlending,
-        depthWrite: false, opacity: layer.opacity
+        map: t.tex, transparent: true, depthWrite: true, depthTest: true,
+        alphaTest: 0.03, opacity: layer.opacity
       })
     );
     mesh.position.set(0, layer.y, layer.z);
+    mesh.rotation.set(layer.rx, layer.ry, 0);
     glyphs.add(mesh);
   });
 
-  // warm bloom behind the main line
-  var keyGlow = glowPlane(3.9, [[0, 'rgba(190,110,255,0.30)'], [0.45, 'rgba(70,40,150,0.12)'], [1, 'rgba(0,0,0,0)']]);
-  keyGlow.position.set(0, 1.55, -0.50);
-  scene.add(keyGlow);
-
   // ---------- particles ----------
   var dotTex = radialTexture([[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(180,230,255,0.65)'], [1, 'rgba(160,220,255,0)']], 64);
-  var CO = 340;
+  var CO = 300;
   var pos = new Float32Array(CO * 3);
   var col = new Float32Array(CO * 3);
   for (var i = 0; i < CO; i++) {
     var a = Math.random() * Math.PI * 2;
-    var r = 0.95 + Math.pow(Math.random(), 0.55) * 3.0;
+    var r = 1.0 + Math.pow(Math.random(), 0.55) * 3.0;
     pos[i * 3] = Math.cos(a) * r;
-    pos[i * 3 + 1] = 0.10 + Math.pow(Math.random(), 1.6) * 3.2;
-    pos[i * 3 + 2] = Math.sin(a) * r * 0.88;
+    pos[i * 3 + 1] = 0.08 + Math.pow(Math.random(), 1.6) * 3.1;
+    pos[i * 3 + 2] = Math.sin(a) * r * 0.9;
     var mix = Math.random();
     col[i * 3] = 0.62 + 0.38 * mix;
     col[i * 3 + 1] = 0.88;
@@ -209,17 +214,14 @@
   pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
   var pm = new THREE.PointsMaterial({
-    size: 0.078, map: dotTex, vertexColors: true, transparent: true,
+    size: 0.070, map: dotTex, vertexColors: true, transparent: true,
     opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
   });
   scene.add(new THREE.Points(pg, pm));
 
-  glyphs.children.forEach(function (child) {
-    child.quaternion.copy(camera.quaternion);
-  });
   renderer.render(scene, camera);
   window.__iconReady = true;
-  window.__iconInfo = { size: SIZE, layers: layers.map(function (l) { return l.text; }) };
+  window.__iconInfo = { size: SIZE, layers: layers.map(function (l) { return l.text; }), tilt: TILT };
 })();
 </script>
 </body>
