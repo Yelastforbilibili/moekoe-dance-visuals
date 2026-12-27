@@ -28,17 +28,27 @@ function decodeBase64Utf8(base64: string): string {
   return new TextDecoder('utf-8').decode(bytes);
 }
 
-function asStringArray(value: unknown): readonly string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === 'string');
+/** 取一行的文本。新版 KRC 的 `lyricContent` 每行是一个字符串片段数组
+ *  （`[[" "], [" "], ["要是这是场梦"], …]`），旧版是纯字符串；两种都要接受。 */
+function lineTextOf(item: unknown): string {
+  if (typeof item === 'string') return item;
+  if (!Array.isArray(item)) return '';
+  return item.filter((part): part is string => typeof part === 'string').join('');
+}
+
+/** 把 section 的某个字段规整成「每项一行」；不是数组返回 null。
+ *  保留空行（含只有空格的片段），译文行靠下标与正文行对齐。 */
+function asLineArray(value: unknown): readonly string[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.map(lineTextOf);
 }
 
 /** 从未知结构里挑出"看起来像行数组"的字段（宿主字段名不稳定，做防御式收窄） */
 function pickLinesFromSection(section: unknown): readonly string[] {
   if (typeof section !== 'object' || section === null) return [];
   for (const value of Object.values(section as Record<string, unknown>)) {
-    const lines = asStringArray(value);
-    if (lines.length > 0) return lines;
+    const lines = asLineArray(value);
+    if (lines !== null && lines.some((line) => line.trim() !== '')) return lines;
   }
   return [];
 }
@@ -122,14 +132,15 @@ export function parseKrc(text: string, hash: string): LyricsDoc {
   const translations = translationSection?.lines ?? [];
 
   const lines: LineFrame[] = drafts.map((draft, index) => {
-    const translated = translations[index];
+    /* 新版 KRC 的无译文行是 `[" "]`（join 后只剩空白），按"没有译文"处理 */
+    const translated = (translations[index] ?? '').trim();
     return {
       index,
       startMs: draft.startMs,
       endMs: draft.endMs,
       text: joinChars(draft.chars),
       chars: draft.chars,
-      ...(translated !== undefined && translated !== '' ? { translated } : {})
+      ...(translated !== '' ? { translated } : {})
     };
   });
 
