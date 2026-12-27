@@ -121,6 +121,24 @@ const PATCHES = [
     count: 1,
     why: '滑条 input 时的 clamp 下限 0.28 → 0.1',
   },
+  {
+    id: 'translation-gap-visual-low-end',
+    file: '02-visual/08-lyrics-display-modes.js',
+    find: '  return clampRange(0.98 + (gap - 0.28) * 0.36 + Math.max(0, scale - 0.66) * 0.12, 0.92, 2.20);\n',
+    replace:
+      '  var visualBase = gap < 0.28 ? (0.98 * gap / 0.28) : (0.98 + (gap - 0.28) * 0.36);\n' +
+      '  return clampRange(visualBase + Math.max(0, scale - 0.66) * 0.12, 0.30, 2.20);\n',
+    count: 1,
+    why: '下限降到 0.1 后公式仍以 0.28 为基线并钳在 0.92：0.1→0.92、0.28→0.98 几乎无差别。0.28 以下按比例线性（0.1→0.35），0.28 以上保持原式',
+  },
+  {
+    id: 'translation-gap-slot-floor',
+    file: '02-visual/08-lyrics-display-modes.js',
+    find: '  return clampRange(lyricTranslationVisualGapValue() + 0.82 + lyricTranslationScaleValue() * 0.14, 1.78, 2.88);',
+    replace: '  return clampRange(lyricTranslationVisualGapValue() + 0.82 + lyricTranslationScaleValue() * 0.14, 1.10, 2.88);',
+    count: 1,
+    why: '主行槽步长下限 1.78 是按旧 vg≥0.98 定的，会把低区间效果吃掉；降到 1.10',
+  },
   /* ---- 「显示与翻译」组内的小节标题：歌词显示设置 / 翻译显示设置 ---- */
   {
     id: 'console-section-helper',
