@@ -72,6 +72,110 @@ const PATCHES = [
     count: 1,
     why: '相对路径在宿主页面上指向 MoeKoe 自己的 assets，必须走扩展 URL',
   },
+  /* ---- 译文间距（上游默认 0.92 / 下限 0.28 → 默认 0.28 / 下限 0.1） ---- */
+  {
+    id: 'translation-gap-default',
+    file: '00-state/04-fx-defaults.js',
+    find: '  lyricTranslationGap: 0.92,\n',
+    replace: '  lyricTranslationGap: 0.28,\n',
+    count: 1,
+    why: '译文间距默认值改为 0.28（用户 2026-12-27 决定）',
+  },
+  {
+    id: 'translation-gap-range-persist-raw',
+    file: '02-visual/04-visual-settings-persistence.js',
+    find: 'lyricTranslationGap: layoutNumber(raw.lyricTranslationGap, fxDefaults.lyricTranslationGap, 0.28, 2.20)',
+    replace: 'lyricTranslationGap: layoutNumber(raw.lyricTranslationGap, fxDefaults.lyricTranslationGap, 0.1, 2.20)',
+    count: 1,
+    why: '已保存布局的允许下限 0.28 → 0.1',
+  },
+  {
+    id: 'translation-gap-range-persist-fx',
+    file: '02-visual/04-visual-settings-persistence.js',
+    find: 'lyricTranslationGap: layoutNumber(fx.lyricTranslationGap, fxDefaults.lyricTranslationGap, 0.28, 2.20)',
+    replace: 'lyricTranslationGap: layoutNumber(fx.lyricTranslationGap, fxDefaults.lyricTranslationGap, 0.1, 2.20)',
+    count: 2,
+    why: '自动保存/快照两处写入同一条 clamp，下限 0.28 → 0.1',
+  },
+  {
+    id: 'translation-gap-range-value',
+    file: '02-visual/08-lyrics-display-modes.js',
+    find: 'Number(fx && fx.lyricTranslationGap), 0.28, 2.20);',
+    replace: 'Number(fx && fx.lyricTranslationGap), 0.1, 2.20);',
+    count: 1,
+    why: 'lyricTranslationGapValue() 的运行时 clamp 下限 0.28 → 0.1',
+  },
+  {
+    id: 'translation-gap-range-archive',
+    file: '07-fx/00-preset-archive-data.js',
+    find: "archiveNumber(raw, 'lyricTranslationGap', fxDefaults.lyricTranslationGap, 0.28, 2.20)",
+    replace: "archiveNumber(raw, 'lyricTranslationGap', fxDefaults.lyricTranslationGap, 0.1, 2.20)",
+    count: 1,
+    why: '用户存档/分享码解码时的下限 0.28 → 0.1',
+  },
+  {
+    id: 'translation-gap-range-bind',
+    file: '07-fx/07-bindings-shelf-immersive.js',
+    find: "if (pair[1] === 'lyricTranslationGap') fx.lyricTranslationGap = clampRange(fx.lyricTranslationGap, 0.28, 2.20);",
+    replace: "if (pair[1] === 'lyricTranslationGap') fx.lyricTranslationGap = clampRange(fx.lyricTranslationGap, 0.1, 2.20);",
+    count: 1,
+    why: '滑条 input 时的 clamp 下限 0.28 → 0.1',
+  },
+  /* ---- 「显示与翻译」组内的小节标题：歌词显示设置 / 翻译显示设置 ---- */
+  {
+    id: 'console-section-helper',
+    file: '07-fx/09-console-workspace.js',
+    find: "function fxConsoleItem(ref, title, aliases, history) {\n  return {\n    ref: ref,\n    title: title,\n    aliases: aliases || '',\n    history: history !== false\n  };\n}\n",
+    replace:
+      "function fxConsoleItem(ref, title, aliases, history) {\n  return {\n    ref: ref,\n    title: title,\n    aliases: aliases || '',\n    history: history !== false\n  };\n}\n" +
+      '\nfunction fxConsoleSection(title) {\n  return { section: title };\n}\n',
+    count: 1,
+    why: '布局里的小节标题伪条目（不是控件，不进 registry）',
+  },
+  {
+    id: 'console-section-display-items',
+    file: '07-fx/09-console-workspace.js',
+    find:
+      "      { key: 'display', title: '显示与翻译', hint: '歌词来源、行数和双语译文', open: true, items: [\n" +
+      "        fxConsoleItem('lyric-source-seg', '歌词来源', '原词 自定义歌词', false),\n" +
+      "        fxConsoleItem('lyric-display-mode-seg', '歌词行数', '单行 双行 三行 沉浸 自定义'),\n" +
+      "        fxConsoleItem('fx-lyriccustomlines', '显示行数', '自定义歌词行数'),\n" +
+      "        fxConsoleItem('lyric-translation-mode-seg', '双语翻译', '译文 当前 双行 多行 关闭'),\n",
+    replace:
+      "      { key: 'display', title: '显示与翻译', hint: '歌词来源、行数和双语译文', open: true, items: [\n" +
+      "        fxConsoleSection('歌词显示设置'),\n" +
+      "        fxConsoleItem('lyric-source-seg', '歌词来源', '原词 自定义歌词', false),\n" +
+      "        fxConsoleItem('lyric-display-mode-seg', '歌词行数', '单行 双行 三行 沉浸 自定义'),\n" +
+      "        fxConsoleItem('fx-lyriccustomlines', '显示行数', '自定义歌词行数'),\n" +
+      "        fxConsoleSection('翻译显示设置'),\n" +
+      "        fxConsoleItem('lyric-translation-mode-seg', '双语翻译', '译文 当前 双行 多行 关闭'),\n",
+    count: 1,
+    why: '在「显示与翻译」组内插入两个小节标题（歌词显示设置 / 翻译显示设置）',
+  },
+  {
+    id: 'console-section-render',
+    file: '07-fx/09-console-workspace.js',
+    find:
+      '      groupMeta.items.forEach(function (item) {\n' +
+      '        fxConsoleAppendItem(body, tabMeta, groupMeta, item, state);\n' +
+      '      });\n',
+    replace:
+      '      groupMeta.items.forEach(function (item) {\n' +
+      '        if (item.section) {\n' +
+      "          var sectionLabel = document.createElement('div');\n" +
+      "          sectionLabel.className = 'fx-section-label fx-console-section-label';\n" +
+      "          sectionLabel.setAttribute('role', 'heading');\n" +
+      "          sectionLabel.setAttribute('aria-level', '3');\n" +
+      '          sectionLabel.textContent = item.section;\n' +
+      '          state.toggleGrid = null;\n' +
+      '          body.appendChild(sectionLabel);\n' +
+      '          return;\n' +
+      '        }\n' +
+      '        fxConsoleAppendItem(body, tabMeta, groupMeta, item, state);\n' +
+      '      });\n',
+    count: 1,
+    why: '渲染小节标题（复用面板已有 .fx-section-label 样式）',
+  },
 ];
 
 function applyPatches(files) {

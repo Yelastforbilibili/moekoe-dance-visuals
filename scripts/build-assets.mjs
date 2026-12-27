@@ -208,16 +208,43 @@ const fragments = {
   FX_PANEL_HTML: 'html/fx-panel.html',
 };
 
+/* 构建期 HTML 补丁（vendor 原文之外唯一的差异，逐条断言命中次数）。
+ * 目前只有一处：译文间距滑条的下限 0.28 → 0.1。 */
+const HTML_PATCHES = [
+  {
+    id: 'translation-gap-min',
+    file: 'html/fx-panel.html',
+    find: '<input id="fx-lyrictranslationgap" type="range" min="0.28"',
+    replace: '<input id="fx-lyrictranslationgap" type="range" min="0.1"',
+    count: 1,
+  },
+];
+
+function applyHtmlPatches(rel, text) {
+  for (const patch of HTML_PATCHES) {
+    if (patch.file !== rel) continue;
+    const occurrences = text.split(patch.find).length - 1;
+    if (occurrences !== patch.count) {
+      throw new Error(
+        `html patch ${patch.id}: 期望命中 ${patch.count} 次，实际 ${occurrences} 次（${patch.file}）`
+      );
+    }
+    text = text.split(patch.find).join(patch.replace);
+  }
+  return text;
+}
+
 const constants = [];
 const missing = [];
 
 for (const [name, rel] of Object.entries(fragments)) {
   if (rel === null) continue;
-  const text = readIfExists(rel);
+  let text = readIfExists(rel);
   if (text === null) {
     missing.push(rel);
     continue;
   }
+  text = applyHtmlPatches(rel, text);
   constants.push(`export const ${name} = ${JSON.stringify(text)};`);
 }
 
