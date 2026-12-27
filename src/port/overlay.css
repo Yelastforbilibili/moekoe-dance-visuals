@@ -61,6 +61,17 @@
   display: block;
 }
 
+/* 恢复原版 index.css:1164 的 `#canvas-container canvas { outline: none !important; border: 0 !important }`。
+   原版样式收窄成子集时这条没进来：renderer.domElement.tabIndex = 0（00-renderer-quality.js:185）
+   让 WebGL 画布可以被键盘聚焦，Chromium 的默认 :focus-visible 轮廓色就是 rgb(229,151,0)；
+   画布贴住视口左上角，轮廓在左、上各露出约 1–2 px 的黄边。 */
+#moelyrics-overlay #canvas-container canvas,
+#moelyrics-overlay #canvas-container canvas:focus,
+#moelyrics-overlay #canvas-container canvas:focus-visible {
+  outline: none !important;
+  border: 0 !important;
+}
+
 /* 原版这个 div 是空的（歌词由 WebGL 画在 canvas 里），保留它是因为它是布局锚点 */
 #moelyrics-overlay > #stage-lyrics {
   position: absolute;
