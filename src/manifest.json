@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "舞动视觉",
-  "version": "0.1.0",
-  "version_name": "0.1.0-alpha",
+  "version": "0.1.1",
+  "version_name": "0.1.1-alpha",
   "description": "把 Mineradio 的 3D 歌词舞台与视觉控制台移植进 MoeKoe 全屏歌词页：13 种粒子预设、逐字擦除、节拍镜头、可调歌词外观。",
   "author": {
     "name": "Yelastforbilibili"

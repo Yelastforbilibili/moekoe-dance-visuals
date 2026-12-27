@@ -1,6 +1,6 @@
 {
   "name": "moekoe-dance-visuals",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "MoeKoe Music full-screen lyrics stage ported from Mineradio (MV3 extension plugin)",
